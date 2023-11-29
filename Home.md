@@ -1,24 +1,24 @@
-# Delphi Telegram Bot Library
+# Delphi Telegram Bot Library v1.1.0
 
-![Delphi Telegram Bot Library](https://github.com/aso14/DTelegram/blob/master/Assets/Telegram_logox300.png)
+![Delphi Telegram Bot Component](https://github.com/aso14/DTelegram/blob/master/Assets/Telegram_logox300.png)
+
+## Changelog:
+- Added Inline Keyboards
 
 ## Introduction
-This is a Delphi library for interacting with the Telegram Bot API. It provides a set of functions to perform various actions using the Telegram Bot platform.
+This is a Delphi Component for interacting with the Telegram Bot API. It provides a set of functions to perform various actions using the Telegram Bot platform.
 
-**Compatibility:** VCL, FMX
-
-**Tested on Delphi:** 11 Alexandria CE
-
-**Version:** 1.0.0 
-
-**Developer:** Silas AÏKO 
+- **Compatibility:** VCL, FMX
+- **Tested on Delphi:** 11 Alexandria CE
+- **Version:** 1.1.0 
+- **Developer:** Silas AÏKO 
 
 ## Getting Started
-To use this library in your Delphi project, follow these steps:
+To use this component in your Delphi project, follow these steps:
 
 ### Clone or Download the Library Source Code:
 
-1. Clone the library repository or download the source code as a ZIP file from the [GitHub repository](https://github.com/aso14/DTelegram.git).
+1. Clone the component repository or download the source code as a ZIP file from the [GitHub repository](https://github.com/aso14/DTelegram.git).
 2. Unzip the files into a directory of your choice.
 
 ### Configure RAD Studio Library Paths:
@@ -28,7 +28,7 @@ To use this library in your Delphi project, follow these steps:
 
 ### Compile and Install the Package:
 
-1. Open the `DTelegram.dproj` file located in the "Package" folder of the library source code.
+1. Open the `DTelegram.dproj` file located in the "Package" folder of the component source code.
 2. Compile and install the package `DTelegram.bpl`. This step may involve right-clicking on the project file and selecting "Compile" and then "Install."
 
 ## Available Functions
@@ -71,19 +71,19 @@ To use this library in your Delphi project, follow these steps:
 | **GetMyName**               | Get the bot's name.                                 | `BotName := TelegramBot.GetMyName();`
 | **SetMyDescription**        | Set the bot's description.                          | `DescriptionSet := TelegramBot.SetMyDescription('New Bot Description');`
 | **GetMyDescription**        | Get the bot's description.                          | `BotDescription := TelegramBot.GetMyDescription();`
+| **GenInlineKeyBoard**        | A reply keyboards                         | `Response := TelegramBot.GenInlineKeyBoard(AButtonList,NumberOfButtonPerRow);`
 
 ## Examples for Available Functions
 
 ### Set up your Bot 
-You need to create a bot before use this component.
-```html
-https://core.telegram.org/bots#how-do-i-create-a-bot
-```
+You need to create a bot before using this component.
+- How Create your own bot : https://core.telegram.org/bots#how-do-i-create-a-bot
+- Telegram Bot API documentation : https://core.telegram.org/bots/api
 
 ### Public Channel ChatId
 For Public channel is super easy to find its ChatId.
 ```html
-   Ex : t.me/abcdefg   ->  ChatId := @abcdefg;
+   Ex : https://t.me/abcdefg   ->  ChatId := @abcdefg;
 ```
 
 ### GetMe
@@ -125,7 +125,12 @@ var CopiedMessageId := TelegramBot.CopyMessage(TargetChatId, SourceChatId, Messa
 ### SendPhoto
 Send a photo.
 ```delphi
-var PhotoMessage := TelegramBot.SendPhoto(ChatId, 'path/to/photo.jpg', 'Check this out!');
+
+// How use AOptions
+ var AOption : TTelegramDic;   // TDictionary<string,string>;
+     AOption := TTelegramDic.Create;
+     AOption.Add('protect_content','1');  // Example 
+ var PhotoMessage := TelegramBot.SendPhoto(ChatId, 'path/to/photo.jpg', 'Check this out!',AOption);
 ```
 
 ### SendAudio
@@ -187,9 +192,9 @@ Send a poll.
 ```delphi
 
 var ListAnswers := TStringList.Create;
-ListAnswers.Add('Red');
-ListAnswers.Add('Green');
-ListAnswers.Add('Blue');
+    ListAnswers.Add('Red');
+    ListAnswers.Add('Green');
+    ListAnswers.Add('Blue');
 
 //How use Option Argument 
 var Option := TStringList.Create;
@@ -315,6 +320,54 @@ var DescriptionSet := TelegramBot.SetMyDescription('New Bot Description');
 Get the bot's description.
 ```delphi
 var BotDescription := TelegramBot.GetMyDescription();
+```
+
+### InlineKeyboards
+
+Enable Inline Keyboards for interactive actions. Inline keyboards support buttons that can work behind the scenes or open different interfaces, including URL buttons.
+- Add this Unit **Telegram.Api.Types**;
+- Add this Unit **System.Generics.Collections**;
+
+Using **TEmojiConstants** need a third part unit https://github.com/aso14/Delphi-Unicode-Emoji
+
+```delphi
+// Example usage of Inline Keyboards
+var
+ LButtonList : TList <TTelegramInlineKeyBoardButton>;
+begin
+
+  LButtonList := TList<TTelegramInlineKeyBoardButton>.Create;
+
+  // Create Button without Emoji
+  var LButton1  := TTelegramInlineKeyBoardButton.Create;
+      LButton1.text := 'Delphi Telegram';
+      LButton1.url  := 'https://github.com/aso14/DTelegram';
+
+  // Create Button with Emoji
+
+  var LButton2      := TTelegramInlineKeyBoardButton.Create;
+      LButton2.text := 'Delphi UI ' + TEmojiConstants.UpsideDownFace;
+      LButton2.url  := 'https://t.me/delphui';
+
+  var LButton3      := TTelegramInlineKeyBoardButton.Create;
+      LButton3.text := 'Youtube '+TEmojiConstants.WinkingFace;
+      LButton3.url  := 'https://www.youtube.com/@uidelphi';
+
+
+  LButtonList.Add(LButton1);
+  LButtonList.Add(LButton2);
+  LButtonList.Add(LButton3);
+
+  // If ALimitValue = 3, the maximun number of Button per row will be 3
+
+  var Response := TelegramBot.GenInlineKeyBoard(LButtonList,3);
+
+  var Option := TStringList.Create;
+      Option.Add('reply_markup='+Response);
+
+  TelegramBot.SendMessage('@chatId','Text',Option);
+
+end;
 ```
 
 
